@@ -1,0 +1,26 @@
+{
+  "name": "supportflow-ai",
+  "version": "1.0.0",
+  "description": "AI-powered customer support chatbot using RAG, n8n, Gemini and Qdrant.",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "dev": "node scripts/serve.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alfarouk/SupportFlow-AI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Alfarouk/SupportFlow-AI/issues"
+  },
+  "homepage": "https://github.com/Alfarouk/SupportFlow-AI#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  },
+  "private": true
+}

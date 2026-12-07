@@ -1,0 +1,7 @@
+column,type
+ticket_id,string
+request_id,string
+issue,string
+category,string
+status,string
+created_at,date
