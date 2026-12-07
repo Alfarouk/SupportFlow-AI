@@ -1,0 +1,4 @@
+"id","question","expected_status","expected_source_any"
+"DEV01","How much does shipping to Cairo cost?","answered","SHP-003|SHP-004"
+"DEV02","What is shipping like outside Cairo?","answered","SHP-002"
+"DEV03","Which recipes use tomatoes?","fallback",""

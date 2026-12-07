@@ -1,0 +1,126 @@
+{
+  "name": "SupportFlow 02 — RAG Retrieval",
+  "nodes": [
+    {
+      "id": "b6d2585f-9137-4719-b0f6-750859970b73",
+      "name": "Sticky Note 8a6741f2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        224,
+        512
+      ],
+      "parameters": {
+        "content": "## Semantic retrieval\nEmbed the question, retrieve four cosine-ranked passages, then return a single request object. Scores below 0.60 are excluded."
+      }
+    },
+    {
+      "id": "c34f4c48-ed99-4cb9-9279-b400155670be",
+      "name": "Receive workflow input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        112
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "92fdcd3c-0a70-4021-8de6-c657226ffbc0",
+      "name": "Find four relevant passages",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        112
+      ],
+      "parameters": {
+        "mode": "load",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "supportflow_kb_v1"
+        },
+        "prompt": "={{ $json.message }}",
+        "topK": 4,
+        "includeDocumentMetadata": true
+      },
+      "alwaysOutputData": true,
+      "onError": "stopWorkflow"
+    },
+    {
+      "id": "825cd978-fbd7-47fb-95e5-904643f100e8",
+      "name": "Embed with Gemini 001",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        304,
+        336
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      }
+    },
+    {
+      "id": "6fad2368-34ba-400c-a439-7e2bd1d5d22b",
+      "name": "Normalize and filter matches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        112
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const request = $('Receive workflow input').first().json;\nconst documents = $input.all().flatMap(({json:match}) => {\n  const document = match.document;\n  const metadata = document?.metadata;\n  if (!metadata?.source_id || typeof document.pageContent !== 'string' || !Number.isFinite(match.score) || match.score < 0.60) return [];\n  return [{source_id:metadata.source_id,title:metadata.title,category:metadata.category,content:document.pageContent,score:match.score}];\n});\nreturn [{json:{...request,documents,retrieval_ok:true}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive workflow input": {
+      "main": [
+        [
+          {
+            "node": "Find four relevant passages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find four relevant passages": {
+      "main": [
+        [
+          {
+            "node": "Normalize and filter matches",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Embed with Gemini 001": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Find four relevant passages",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 45
+  },
+  "active": false
+}

@@ -1,0 +1,402 @@
+{
+  "name": "SupportFlow 04 — Main Chat Orchestration",
+  "nodes": [
+    {
+      "id": "1c44ef15-1f25-4800-a34b-9027739bff47",
+      "name": "Sticky Note 8e858ef3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1056,
+        288
+      ],
+      "parameters": {
+        "content": "## Chat orchestration\nValidate input before calling providers. Sensitive input and action requests bypass Gemini. Return the simulated ticket reference only after storage confirms it."
+      }
+    },
+    {
+      "id": "72516a25-478f-4acf-990c-1b0bd9494bbe",
+      "name": "Receive chat POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        176
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "supportflow-chat",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "http://127.0.0.1:4173,http://localhost:4173"
+        }
+      },
+      "webhookId": "861f2bb0-d6df-49db-a22a-66dffbf6693e"
+    },
+    {
+      "id": "c4814254-1998-4304-a301-e2b6ca4fee99",
+      "name": "Validate and route request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        176
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const input = $input.first().json;\nconst body = input.body;\nconst validId = value => typeof value === 'string' && /^[a-f0-9-]{36}$/i.test(value);\nconst session = validId(body?.session_id) ? body.session_id.toLowerCase() : '';\nconst id = validId(body?.request_id) ? body.request_id.toLowerCase() : String($execution.id);\nconst started_at_ms = Date.now();\nconst contentType = input.headers?.['content-type'] ?? '';\nconst message = typeof body?.message === 'string' ? body.message.trim() : '';\nconst base = {request_id:id,session_id:session,started_at_ms,source_ids:[],documents:[]};\nif ((contentType && !/^application\\/json(?:\\s*;|$)/i.test(contentType)) || !message || message.length > 1000 || !session) {\n  return [{json:{...base,status:'error',category:'validation',code:400,answer:'Enter a message of 1 to 1,000 characters and use a valid session.'}}];\n}\nconst sensitive = /(?:\\b(?:password|passcode|api[ -]?key|verification code|cvv|otp|pin)\\s*(?:[:=]|is\\b)\\s*\\S|\\b(?:\\d[ -]?){12,18}\\d\\b)/i.test(message);\nif (sensitive) return [{json:{...base,status:'fallback',sensitive:true,category:'privacy',answer:'For your privacy, remove passwords, card details and verification codes before sending.'}}];\nconst action = /\\b(?:refund\\s+(?:my|this|the)\\s+(?:order|payment|purchase|money)|cancel\\s+(?:my|this|the)\\s+order|return\\s+my\\s+(?:order|purchase)|(?:track|locate)\\s+my\\s+order|where\\s+is\\s+my\\s+(?:personal\\s+)?order|(?:my|this)\\s+order\\s+status|(?:file|make|submit)\\s+(?:a\\s+)?complaint|(?:dispute|chargeback)|access\\s+my\\s+account|(?:refund|cancel)\\s+(?:order|purchase)\\s*#?\\d)/i.test(message);\nif (action) return [{json:{...base,status:'escalated',category:'support',answer:'This needs a simulated support review.'}}];\nreturn [{json:{...base,message}}];"
+      }
+    },
+    {
+      "id": "04eba022-6d76-43da-a12d-9dc5d8db0491",
+      "name": "Check for a valid request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        176
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.code !== 400 }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "6253c811-b372-4e78-ad06-3b019ac4e962",
+      "name": "Check if knowledge search is needed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ !$json.status }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c306af27-950b-4958-97f0-93b0f25e3242",
+      "name": "Run semantic retrieval",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        896,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "qg8u9crUidQEvrWj"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7a27ac8e-e8cd-4e9f-a1ea-4cea71edd503",
+      "name": "Preserve request on retrieval failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const result = $input.first().json;\nconst request = $('Validate and route request').first().json;\nconst success = result.retrieval_ok === true && Array.isArray(result.documents);\nreturn [{json:success ? result : {...request,documents:[],retrieval_error:true}}];"
+      }
+    },
+    {
+      "id": "c67d41ca-1dee-44a6-9b71-f8191ad46eb7",
+      "name": "Run grounded generation",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "RP5wnH7WG2mUaNCl"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "925ffbf7-4c5f-4974-87c5-0d79af0713e7",
+      "name": "Build sanitized outcome",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const base = $('Validate and route request').first().json;\nconst result = $input.first().json;\nconst status = ['answered','fallback','escalated','error'].includes(result.status) ? result.status : 'error';\nconst source_ids = status === 'answered' ? result.source_ids ?? [] : [];\nconst sources = source_ids.map(id => result.documents?.find(doc => doc.source_id === id)).filter(Boolean).map(doc => ({id:doc.source_id,title:doc.title}));\nreturn [{json:{request_id:base.request_id,session_id:base.session_id,started_at_ms:base.started_at_ms,status,category:result.category ?? 'system',answer:result.answer ?? 'The support assistant is temporarily unavailable.',source_ids,sources,sensitive:base.sensitive}}];"
+      }
+    },
+    {
+      "id": "5cb875ab-38d0-4969-bb0b-d26f4e978fa7",
+      "name": "Assemble invalid request response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        288
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json; return [{json:{httpCode:400,response:{request_id:row.request_id,status:'error',answer:row.answer,category:'validation',sources:[],ticket_id:null,response_time_ms:Date.now()-row.started_at_ms}}}];"
+      }
+    },
+    {
+      "id": "affb64e6-5325-44b0-8a9f-4638600a03a5",
+      "name": "Return JSON to the browser",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2240,
+        176
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": "={{ $json.httpCode }}"
+        }
+      }
+    },
+    {
+      "id": "018f647c-f492-4d99-b7b4-b33282ecfcac",
+      "name": "Save interaction and eligible ticket",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1792,
+        80
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "z57mQjK05TA0G5Fn"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "50d0d6c9-dd5f-4eef-a803-0b14d4d6a776",
+      "name": "Assemble final chat response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2016,
+        80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const outcome = $('Build sanitized outcome').first().json;\nconst storage = $input.first().json;\nconst ticketExpected = ['fallback','escalated'].includes(outcome.status) && !outcome.sensitive;\nconst ticket_id = typeof storage.ticket_id === 'string' ? storage.ticket_id : null;\nlet answer = outcome.answer;\nif (ticketExpected && !ticket_id) answer += ' The simulated support ticket could not be saved.';\nconst status = ticketExpected && !ticket_id ? 'error' : outcome.status;\nreturn [{json:{httpCode:status==='error'?503:200,response:{request_id:outcome.request_id,status,answer,category:outcome.category,sources:outcome.sources,ticket_id,response_time_ms:Date.now()-outcome.started_at_ms}}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive chat POST": {
+      "main": [
+        [
+          {
+            "node": "Validate and route request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and route request": {
+      "main": [
+        [
+          {
+            "node": "Check for a valid request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for a valid request": {
+      "main": [
+        [
+          {
+            "node": "Check if knowledge search is needed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Assemble invalid request response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if knowledge search is needed": {
+      "main": [
+        [
+          {
+            "node": "Run semantic retrieval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build sanitized outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run semantic retrieval": {
+      "main": [
+        [
+          {
+            "node": "Preserve request on retrieval failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preserve request on retrieval failure": {
+      "main": [
+        [
+          {
+            "node": "Run grounded generation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run grounded generation": {
+      "main": [
+        [
+          {
+            "node": "Build sanitized outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build sanitized outcome": {
+      "main": [
+        [
+          {
+            "node": "Save interaction and eligible ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble invalid request response": {
+      "main": [
+        [
+          {
+            "node": "Return JSON to the browser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save interaction and eligible ticket": {
+      "main": [
+        [
+          {
+            "node": "Assemble final chat response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assemble final chat response": {
+      "main": [
+        [
+          {
+            "node": "Return JSON to the browser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 45
+  },
+  "active": false
+}

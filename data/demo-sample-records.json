@@ -1,0 +1,16 @@
+{
+  "interactions": [
+    {
+      "request_id": "9f20b22a-cdaf-4a6f-acd9-000000000123",
+      "outcome": "escalated"
+    }
+  ],
+  "tickets": [
+    {
+      "request_id": "9f20b22a-cdaf-4a6f-acd9-000000000123",
+      "ticket_id": "SF-9F20B22A-CDAF-4A6F-ACD9-000000000123",
+      "issue": "Customer requested simulated support review",
+      "status": "open"
+    }
+  ]
+}

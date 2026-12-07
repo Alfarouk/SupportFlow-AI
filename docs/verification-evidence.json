@@ -1,0 +1,125 @@
+{
+  "ingestion": {
+    "execution_id": "3",
+    "completed_items": 45
+  },
+  "collection": {
+    "name": "supportflow_kb_v1",
+    "verification_execution_id": "156",
+    "status": "success",
+    "points": 45,
+    "vector": {
+      "size": 3072,
+      "distance": "Cosine"
+    }
+  },
+  "update": {
+    "execution_id": "67",
+    "status": "success",
+    "summary": {
+      "completedItems": 45,
+      "collection": "supportflow_kb_v2_eval"
+    },
+    "retrieval_execution_id": "126",
+    "restored_to": "supportflow_kb_v1"
+  },
+  "normal_shipping": {
+    "eid": "150",
+    "status": "success",
+    "response": {
+      "request_id": "9f20b22a-cdaf-4a6f-acd9-000000000143",
+      "status": "answered",
+      "answer": "Standard domestic shipping costs EGP 60 for eligible orders with a merchandise subtotal below EGP 1,500 [SHP-003]. Standard domestic shipping is free from EGP 1,500 in merchandise after discounts, excluding the shipping fee [SHP-004].",
+      "category": "shipping",
+      "sources": [
+        {
+          "id": "SHP-003",
+          "title": "Standard shipping fee"
+        },
+        {
+          "id": "SHP-004",
+          "title": "Free shipping threshold"
+        }
+      ],
+      "ticket_id": null,
+      "response_time_ms": 13858
+    },
+    "http": 200,
+    "retrieved": [
+      [
+        "SHP-003",
+        0.63902223
+      ],
+      [
+        "SHP-004",
+        0.6313498
+      ],
+      [
+        "REF-005",
+        0.61227465
+      ],
+      [
+        "PAY-004",
+        0.6008197
+      ]
+    ]
+  },
+  "ticket_retry": {
+    "execution_id": "154",
+    "response": {
+      "httpCode": 200,
+      "response": {
+        "request_id": "9f20b22a-cdaf-4a6f-acd9-000000000123",
+        "status": "escalated",
+        "answer": "This needs a simulated support review.",
+        "category": "support",
+        "sources": [],
+        "ticket_id": "SF-9F20B22A-CDAF-4A6F-ACD9-000000000123",
+        "response_time_ms": 377
+      }
+    },
+    "storage": {
+      "logged": true,
+      "ticket_id": "SF-9F20B22A-CDAF-4A6F-ACD9-000000000123",
+      "ticket_error": false
+    },
+    "verified_row_counts": [
+      {
+        "table": "tickets",
+        "count": 1,
+        "rows": [
+          {
+            "ticket_id": "SF-9F20B22A-CDAF-4A6F-ACD9-000000000123",
+            "issue": "Customer requested simulated support review",
+            "status": "open"
+          }
+        ]
+      },
+      {
+        "table": "interactions",
+        "count": 1,
+        "rows": [
+          {
+            "outcome": "escalated"
+          }
+        ]
+      }
+    ]
+  },
+  "controlled_provider_failure": {
+    "id": "X02",
+    "eid": "146",
+    "status": "success",
+    "response": {
+      "request_id": "9f20b22a-cdaf-4a6f-acd9-000000000132",
+      "status": "error",
+      "answer": "Knowledge search is temporarily unavailable.",
+      "category": "system",
+      "sources": [],
+      "ticket_id": null,
+      "response_time_ms": 1136
+    },
+    "http": 503,
+    "retrieved": []
+  }
+}

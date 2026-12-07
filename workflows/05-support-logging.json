@@ -1,0 +1,311 @@
+{
+  "name": "SupportFlow 05 — Support Logging and Escalation",
+  "nodes": [
+    {
+      "id": "37ac81a7-236a-4feb-a0e1-830f62e1a57e",
+      "name": "Sticky Note 5be6e5bb",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        192
+      ],
+      "parameters": {
+        "content": "## Simulated support queue\nOnly sanitized outcomes are stored. Both tables use request ID to upsert. The ticket reference is returned after the table reports success."
+      }
+    },
+    {
+      "id": "4f3537f7-7ddd-4b27-9dde-cb99d7da6d85",
+      "name": "Receive workflow input",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        96
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      }
+    },
+    {
+      "id": "013981a2-5430-458c-9bc5-bc599c26fc65",
+      "name": "Prepare sanitized interaction",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        96
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const result = $input.first().json;\nconst safe = {\n  request_id:result.request_id, session_id:result.session_id,\n  timestamp:new Date().toISOString(), outcome:result.status, category:result.category,\n  response_time_ms:Date.now()-result.started_at_ms, sources:JSON.stringify(result.source_ids ?? []),\n  needs_ticket:['fallback','escalated'].includes(result.status) && !result.sensitive\n};\nreturn [{json:safe}];"
+      }
+    },
+    {
+      "id": "2ae04d99-4f7a-4643-b193-0e355b9a3be6",
+      "name": "Upsert the interaction",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        96
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "U4OMmu0IzWxzeiBD"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "request_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.request_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "session_id": "={{ $json.session_id }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "category": "={{ $json.category }}",
+            "outcome": "={{ $json.outcome }}",
+            "response_time_ms": "={{ $json.response_time_ms }}",
+            "sources": "={{ $json.sources }}"
+          }
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "60057e50-4ff6-4707-a21a-1662c376e90c",
+      "name": "Check interaction and ticket eligibility",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        96
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nconst prepared = $('Prepare sanitized interaction').first().json;\nreturn [{json:{...prepared,logged:Number.isInteger(row.id) && row.request_id === prepared.request_id && !row.error}}];"
+      }
+    },
+    {
+      "id": "d0facf0d-70bf-4ac1-8b4a-c0a24de6d8a3",
+      "name": "Check if a ticket is eligible",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        96
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.needs_ticket }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "49474cd6-004b-4cc8-af26-d01984e1a455",
+      "name": "Prepare simulated ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nreturn [{json:{request_id:row.request_id,ticket_id:'SF-'+row.request_id.toUpperCase(),issue:row.outcome==='fallback'?'Knowledge gap requires review':'Customer requested simulated support review',category:row.category,status:'open',created_at:row.timestamp}}];"
+      }
+    },
+    {
+      "id": "5034d82b-4b85-44b5-ab26-890e233dc76b",
+      "name": "Upsert the support ticket",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1344,
+        0
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Hv1DesvHP57YHSZK"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "request_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.request_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ticket_id": "={{ $json.ticket_id }}",
+            "request_id": "={{ $json.request_id }}",
+            "issue": "={{ $json.issue }}",
+            "category": "={{ $json.category }}",
+            "status": "={{ $json.status }}",
+            "created_at": "={{ $json.created_at }}"
+          }
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "24d19324-78ae-42b0-aa19-d0ee6af6d816",
+      "name": "Confirm ticket was saved",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const row = $input.first().json;\nconst ticket = $('Prepare simulated ticket').first().json;\nconst saved = Number.isInteger(row.id) && !row.error && row.ticket_id === ticket.ticket_id;\nreturn [{json:{logged:$('Check interaction and ticket eligibility').first().json.logged,ticket_id:saved?row.ticket_id:null,ticket_error:!saved}}];"
+      }
+    },
+    {
+      "id": "2a62d7fc-b881-407e-8b98-7d9330a0abd5",
+      "name": "Return logging result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        192
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:{logged:$input.first().json.logged,ticket_id:null,ticket_error:false}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Receive workflow input": {
+      "main": [
+        [
+          {
+            "node": "Prepare sanitized interaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare sanitized interaction": {
+      "main": [
+        [
+          {
+            "node": "Upsert the interaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert the interaction": {
+      "main": [
+        [
+          {
+            "node": "Check interaction and ticket eligibility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check interaction and ticket eligibility": {
+      "main": [
+        [
+          {
+            "node": "Check if a ticket is eligible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if a ticket is eligible": {
+      "main": [
+        [
+          {
+            "node": "Prepare simulated ticket",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return logging result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare simulated ticket": {
+      "main": [
+        [
+          {
+            "node": "Upsert the support ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert the support ticket": {
+      "main": [
+        [
+          {
+            "node": "Confirm ticket was saved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "executionTimeout": 45
+  },
+  "active": false
+}

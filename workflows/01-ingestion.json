@@ -1,0 +1,256 @@
+{
+  "name": "SupportFlow 01 — Knowledge Ingestion",
+  "nodes": [
+    {
+      "id": "9a4c333f-9c31-44f6-a291-61d0e3a562e4",
+      "name": "Sticky Note ba56ae76",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        400,
+        816
+      ],
+      "parameters": {
+        "content": "## Approved knowledge ingestion\nRun once for a fresh collection. Each item carries its own stable source metadata. Verify by retrieval before changing the active collection."
+      }
+    },
+    {
+      "id": "c2119171-1d8d-496d-9f46-ce50ff9a870e",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        272
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ce82a649-715f-463d-9449-ab4fc5f2e321",
+      "name": "Load approved TechNova knowledge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        272
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const records = [{\"source_id\":\"SHP-001\",\"title\":\"Delivery to Cairo and Giza\",\"category\":\"shipping\",\"content\":\"Orders to Cairo and Giza normally arrive in 2–4 business days after confirmation.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"SHP-002\",\"title\":\"Delivery to other governorates\",\"category\":\"shipping\",\"content\":\"Orders to supported addresses outside Cairo and Giza normally arrive in 4–7 business days after confirmation.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"SHP-003\",\"title\":\"Standard shipping fee\",\"category\":\"shipping\",\"content\":\"Standard domestic shipping costs EGP 60 for eligible orders with a merchandise subtotal below EGP 1,500.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"SHP-004\",\"title\":\"Free shipping threshold\",\"category\":\"shipping\",\"content\":\"Standard domestic shipping is free from EGP 1,500 in merchandise after discounts, excluding the shipping fee.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"SHP-005\",\"title\":\"Domestic delivery coverage\",\"category\":\"shipping\",\"content\":\"TechNova delivers to supported addresses within Egypt only. International delivery is unavailable.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"RET-001\",\"title\":\"Return window\",\"category\":\"returns\",\"content\":\"Request a return for an eligible item within 14 calendar days of delivery. Include proof of purchase, all accessories, and original packaging.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"RET-002\",\"title\":\"Item condition\",\"category\":\"returns\",\"content\":\"Change-of-mind returns require an unused item in resale condition. A reported fault follows the warranty or damaged delivery process instead.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"RET-003\",\"title\":\"Return exceptions\",\"category\":\"returns\",\"content\":\"Opened in-ear earbuds are excluded from change-of-mind returns for hygiene reasons. Report faulty earbuds through warranty support.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"RET-004\",\"title\":\"Damaged or incorrect delivery\",\"category\":\"returns\",\"content\":\"Report visible damage or the wrong item within 48 hours of delivery. Keep the item and packaging for the simulated support review.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"RET-005\",\"title\":\"Starting a return\",\"category\":\"returns\",\"content\":\"Ask support to review an actual return request. Approval depends on eligibility and inspection.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"REF-001\",\"title\":\"Refund processing time\",\"category\":\"refunds\",\"content\":\"Approved refunds are processed within 5–10 business days after approval.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"REF-002\",\"title\":\"Card refunds\",\"category\":\"refunds\",\"content\":\"An approved card refund is returned to the original payment method. Never send card numbers or security codes to the chatbot.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"REF-003\",\"title\":\"Cash-on-delivery refunds\",\"category\":\"refunds\",\"content\":\"For an approved cash-on-delivery refund, simulated support reviews the refund arrangements separately.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"REF-004\",\"title\":\"Refund eligibility review\",\"category\":\"refunds\",\"content\":\"A refund request requires human review of the return outcome. The chatbot can explain the policy or save a demo ticket.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"REF-005\",\"title\":\"Shipping fee refunds\",\"category\":\"refunds\",\"content\":\"Original shipping fees normally stay charged for change-of-mind returns. Confirmed TechNova shipment errors may qualify for review.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PAY-001\",\"title\":\"Accepted payment methods\",\"category\":\"payments\",\"content\":\"TechNova accepts cash on delivery and supported Visa or Mastercard cards, subject to availability at checkout.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PAY-002\",\"title\":\"Cash on delivery\",\"category\":\"payments\",\"content\":\"If selected at checkout, pay the confirmed total in Egyptian pounds when the delivery arrives.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PAY-003\",\"title\":\"Card payment\",\"category\":\"payments\",\"content\":\"Supported card payments are completed through checkout. The chat cannot take payment or collect card details.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PAY-004\",\"title\":\"Currency and price display\",\"category\":\"payments\",\"content\":\"TechNova displays its fictional catalog prices in Egyptian pounds (EGP). Shipping is calculated separately.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PAY-005\",\"title\":\"Installment payments\",\"category\":\"payments\",\"content\":\"TechNova does not offer installment payments in this demo.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-001\",\"title\":\"Pulse H1 wireless headphones\",\"category\":\"products\",\"content\":\"Pulse H1 over-ear headphones cost EGP 1,890, use Bluetooth 5.3, deliver up to 35 hours per charge and include a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-002\",\"title\":\"Breeze B2 earbuds\",\"category\":\"products\",\"content\":\"Breeze B2 wireless in-ear earbuds cost EGP 1,250, offer up to 6 hours per charge and include a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-003\",\"title\":\"Orbit M3 mouse\",\"category\":\"products\",\"content\":\"Orbit M3 wireless mouse costs EGP 570, supports 2.4 GHz USB receivers and includes a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-004\",\"title\":\"Forge K8 keyboard\",\"category\":\"products\",\"content\":\"Forge K8 wired mechanical keyboard costs EGP 1,650, uses USB-C and includes a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-005\",\"title\":\"Glide C6 USB hub\",\"category\":\"products\",\"content\":\"Glide C6 six-port USB-C hub costs EGP 1,390 and includes HDMI and USB-A ports plus a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-006\",\"title\":\"Volt P10 power bank\",\"category\":\"products\",\"content\":\"Volt P10 10,000 mAh power bank costs EGP 990, offers up to 20 W USB-C output and includes a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-007\",\"title\":\"Beam L2 desk lamp\",\"category\":\"products\",\"content\":\"Beam L2 USB desk lamp costs EGP 720, has three brightness settings and includes a 6-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-008\",\"title\":\"Snap W1 webcam\",\"category\":\"products\",\"content\":\"Snap W1 webcam costs EGP 1,150, records 1080p at up to 30 frames per second and includes a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-009\",\"title\":\"Echo S4 speaker\",\"category\":\"products\",\"content\":\"Echo S4 portable Bluetooth speaker costs EGP 1,480, runs up to 10 hours and includes a 12-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"PRD-010\",\"title\":\"Link C2 charging cable\",\"category\":\"products\",\"content\":\"Link C2 two-meter USB-C cable costs EGP 290, supports up to 60 W with compatible equipment and includes a 6-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"WAR-001\",\"title\":\"Limited warranty coverage\",\"category\":\"warranty\",\"content\":\"A product's stated limited warranty covers manufacturing defects under normal use for the stated period from delivery.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"WAR-002\",\"title\":\"Warranty exclusions\",\"category\":\"warranty\",\"content\":\"Accidental damage, liquid damage, unauthorized repairs and normal wear are excluded from the limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"WAR-003\",\"title\":\"Warranty claim review\",\"category\":\"warranty\",\"content\":\"Support reviews suspected defects. Keep proof of purchase and the model name. Final approval requires review.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"WAR-004\",\"title\":\"Warranty duration by product\",\"category\":\"warranty\",\"content\":\"Most TechNova catalog products have a 12-month limited warranty. Beam L2 and Link C2 have a 6-month limited warranty.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"WAR-005\",\"title\":\"Headphone warranty\",\"category\":\"warranty\",\"content\":\"Pulse H1 wireless headphones and Breeze B2 earbuds have a 12-month limited warranty covering manufacturing defects.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"FAQ-001\",\"title\":\"Personal order tracking\",\"category\":\"faq\",\"content\":\"The demo has no order tracking database. The chatbot can save a simulated support request for order-specific questions.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"FAQ-002\",\"title\":\"Order cancellation\",\"category\":\"faq\",\"content\":\"Support reviews cancellation requests. The chatbot cannot cancel an order or confirm its cancellation.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"FAQ-003\",\"title\":\"Stock availability\",\"category\":\"faq\",\"content\":\"The catalog describes fictional products and prices. The demo does not have live stock availability.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"FAQ-004\",\"title\":\"Product compatibility\",\"category\":\"faq\",\"content\":\"Check your device's port and standard before choosing an accessory. Catalog specifications describe the supported connection.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"FAQ-005\",\"title\":\"Business day definition\",\"category\":\"faq\",\"content\":\"For fictional TechNova policies, business days are Sunday through Thursday, excluding public holidays.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"CON-001\",\"title\":\"Support hours\",\"category\":\"contact\",\"content\":\"Simulated TechNova human support hours are 9 AM to 6 PM Cairo time, Sunday through Thursday.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"CON-002\",\"title\":\"Support ticket references\",\"category\":\"contact\",\"content\":\"A saved demo ticket has a reference beginning with SF-. This represents a simulated queue, not an actual dispatched agent.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"CON-003\",\"title\":\"Help with complaints\",\"category\":\"contact\",\"content\":\"Use the chat to request human review of a complaint or payment dispute. Describe the issue without sending sensitive details.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"CON-004\",\"title\":\"Safe support information\",\"category\":\"contact\",\"content\":\"Never share passwords, verification codes, full payment card details, private identity documents or API keys in demo chat.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"},{\"source_id\":\"CON-005\",\"title\":\"Support language\",\"category\":\"contact\",\"content\":\"The TechNova demo chat and knowledge base are available in English.\",\"owner\":\"TechNova demo knowledge team\",\"updated_at\":\"2026-12-07\"}];\nreturn records.map(record => ({ json: record }));"
+      }
+    },
+    {
+      "id": "434d86b4-e9a0-44cd-bab4-17c15d455401",
+      "name": "Summarize completed indexing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:{completedItems:$input.all().length,collection:\"supportflow_kb_v1\"}}];"
+      }
+    },
+    {
+      "id": "788f11fb-f354-450b-a42a-c9057e149650",
+      "name": "Index passages in Qdrant",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.4,
+      "position": [
+        704,
+        400
+      ],
+      "parameters": {
+        "mode": "insert",
+        "qdrantCollection": {
+          "__rl": true,
+          "mode": "id",
+          "value": "supportflow_kb_v1"
+        },
+        "embeddingBatchSize": 1,
+        "options": {
+          "collectionConfig": {
+            "vectors": {
+              "size": 3072,
+              "distance": "Cosine"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "612d6c81-b815-4903-a2d0-59c32c6bcf61",
+      "name": "Embed with Gemini 001",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        624
+      ],
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      }
+    },
+    {
+      "id": "b657633b-92d6-4458-82ab-3e6dea9ead23",
+      "name": "Load passage and source metadata",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        800,
+        624
+      ],
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.title + \"\\n\" + $json.content }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source_id",
+                "value": "={{ $json.source_id }}"
+              },
+              {
+                "name": "title",
+                "value": "={{ $json.title }}"
+              },
+              {
+                "name": "category",
+                "value": "={{ $json.category }}"
+              },
+              {
+                "name": "owner",
+                "value": "={{ $json.owner }}"
+              },
+              {
+                "name": "updated_at",
+                "value": "={{ $json.updated_at }}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "7bd29891-2216-44ea-b369-1805fdde3c1d",
+      "name": "Split 600 characters with 100 overlap",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        880,
+        832
+      ],
+      "parameters": {
+        "chunkSize": 600,
+        "chunkOverlap": 100
+      }
+    },
+    {
+      "id": "de42724e-3deb-42fb-8408-59231340d323",
+      "name": "Process one source at a time",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        272
+      ],
+      "parameters": {
+        "batchSize": 1
+      }
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Load approved TechNova knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load approved TechNova knowledge": {
+      "main": [
+        [
+          {
+            "node": "Process one source at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index passages in Qdrant": {
+      "main": [
+        [
+          {
+            "node": "Process one source at a time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed with Gemini 001": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Index passages in Qdrant",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load passage and source metadata": {
+      "ai_document": [
+        [
+          {
+            "node": "Index passages in Qdrant",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split 600 characters with 100 overlap": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Load passage and source metadata",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process one source at a time": {
+      "main": [
+        [
+          {
+            "node": "Summarize completed indexing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Index passages in Qdrant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

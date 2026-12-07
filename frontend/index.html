@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101d30">
+<title>SupportFlow AI | TechNova</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="config.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main class="shell">
+  <aside class="identity" aria-label="About the assistant">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">S</span> SupportFlow AI</a>
+    <div class="intro"><p class="store">TechNova support</p><p class="tagline">Intelligent support.<br>Reliable answers.</p><p class="descriptor">An AI assistant for a fictional Egyptian electronics store.</p></div>
+    <div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="demo">University project · Fictional demo</p>
+  </aside>
+  <section class="chat" aria-label="Support chat">
+    <header class="chat-header"><div><h1>TechNova Help Desk</h1><p>Products, delivery, returns and more</p></div><button class="clear" id="clear" type="button" disabled>Clear chat</button></header>
+    <div id="transcript" class="transcript" role="log" aria-label="Conversation" aria-live="polite">
+      <div id="welcome" class="welcome">
+        <p class="eyebrow">Welcome to TechNova</p><h2>How can I help?</h2><p>Ask a question or try one below. When I find an answer in the demo knowledge base, I’ll show its sources.</p>
+        <div class="suggestions" id="suggestions">
+          <button type="button">What is your return policy?</button><button type="button">How much does shipping cost?</button><button type="button">What payment methods do you accept?</button><button type="button">What warranty do your headphones have?</button>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <p id="notice" role="status" hidden></p>
+      <form id="chat-form"><label class="sr-only" for="message">Your message</label><textarea id="message" maxlength="1000" rows="1" placeholder="Ask TechNova a question…" required></textarea><button id="send" type="submit">Send <span aria-hidden="true">↗</span></button></form>
+      <p class="fine">Avoid sharing personal or payment information. Each question is handled on its own.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
