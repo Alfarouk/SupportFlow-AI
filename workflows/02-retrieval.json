@@ -120,7 +120,8 @@
     "saveManualExecutions": false,
     "saveDataErrorExecution": "none",
     "saveDataSuccessExecution": "none",
-    "executionTimeout": 45
+    "executionTimeout": 45,
+    "callerPolicy": "workflowsFromSameOwner"
   },
   "active": false
 }

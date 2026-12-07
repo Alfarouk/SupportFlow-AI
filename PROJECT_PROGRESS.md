@@ -22,8 +22,8 @@
 
 ## Open delivery items
 
-- Production webhook remains unpublished. Vercel static configuration is ready. No existing SupportFlow Vercel project was found. Browser preflight and live browser requests need a protected, approved demo deployment.
-- Desktop and mobile screenshots are in `docs/screenshots/`. Cloud canvas screenshots and a live browser walkthrough remain outstanding. Workflow JSON files are sanitized snapshots from live MCP metadata and require credential remapping. Exact managed n8n version was unavailable.
+- Published the production chat webhook with Header Auth. Local Chromium verified a grounded answer and citation, fallback and a saved ticket over real HTTPS. The Vercel project is linked to the private repository and the production domain is allowlisted.
+- Desktop and mobile screenshots are in `docs/screenshots/`. Workflow JSON files are sanitized snapshots from live MCP metadata and require credential remapping. Exact managed n8n version was unavailable.
 - Retention for new chat executions is disabled. Synthetic diagnostic histories remain subject to instance retention. Concurrent first-time duplicate submissions are not guaranteed to deduplicate. Provider or platform throttling can occur; billing status and billable execution usage were not inferred from execution IDs.
 
-**Next implementation step:** Agree on the published demo audience and access control, configure a protected entry point with a request cap and the exact frontend origin, then publish, connect Vercel to the private repository, and run a real browser CORS and chat smoke test. Record the deployment and capture the cloud and browser evidence.
+After the demo, unpublish the main webhook and retire the shared demo access code. Share the code privately with the project team and instructors.

@@ -14,4 +14,4 @@ A response includes `request_id`, `status`, `answer`, `category`, `sources` (obj
 | 400 | error | Invalid input |
 | 503 | error | Provider or required ticket storage failed |
 
-The draft accepts the local origins `http://127.0.0.1:4173` and `http://localhost:4173`. Add the approved hosted origin before deployment. Protect public access independently of CORS. The session ID identifies a browser chat instance and is not a login.
+The production webhook requires the `X-SupportFlow-Demo` header with the privately issued access code. n8n rejects unauthenticated requests before running the chat workflow. Allowed browser origins are `http://127.0.0.1:4173`, `http://localhost:4173`, and `https://supportflow-ai-coral.vercel.app`. The session ID identifies a browser chat instance and is not a login.

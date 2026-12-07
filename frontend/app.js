@@ -7,8 +7,12 @@ const messageInput = document.querySelector('#message');
 const sendButton = document.querySelector('#send');
 const clearButton = document.querySelector('#clear');
 const notice = document.querySelector('#notice');
+const accessForm = document.querySelector('#access-form');
+const accessInput = document.querySelector('#access-code');
 const suggestions = [...document.querySelectorAll('#suggestions button')];
 
+const config = window.SUPPORTFLOW_CONFIG;
+let accessCode = '';
 let sessionId = crypto.randomUUID();
 let pending = false;
 let failedRequest = null;
@@ -53,9 +57,12 @@ function appendMessage(kind, text, sources = [], ticketId = null) {
 
 function setPending(value) {
   pending = value;
-  sendButton.disabled = value;
+  const locked = config.requireDemoAccess && !accessCode;
+  accessForm.hidden = !locked;
+  form.hidden = locked;
+  sendButton.disabled = value || locked;
   clearButton.disabled = value || welcome.hidden === false;
-  suggestions.forEach(button => { button.disabled = value; });
+  suggestions.forEach(button => { button.disabled = value || locked; });
   sendButton.firstChild.textContent = value ? 'Sending ' : 'Send ';
 }
 
@@ -67,7 +74,7 @@ function isChatResponse(response) {
 }
 
 async function sendMessage(text) {
-  if (pending) return;
+  if (pending || (config.requireDemoAccess && !accessCode)) return;
   const message = text.trim();
   if (!message || message.length > 1000) {
     showNotice('Enter a message of 1 to 1,000 characters.');
@@ -84,12 +91,18 @@ async function sendMessage(text) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 32000);
   try {
-    const response = await fetch(window.SUPPORTFLOW_CONFIG.webhookUrl, {
+    const headers = { 'Content-Type': 'application/json' };
+    if (config.requireDemoAccess) headers['X-SupportFlow-Demo'] = accessCode;
+    const response = await fetch(config.webhookUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify(request),
       signal: controller.signal
     });
+    if (response.status === 401 || response.status === 403) {
+      accessCode = '';
+      throw new Error('The demo access code was rejected.');
+    }
     let result;
     try {
       result = await response.json();
@@ -112,9 +125,21 @@ async function sendMessage(text) {
   } finally {
     clearTimeout(timeout);
     setPending(false);
-    messageInput.focus();
+    if (config.requireDemoAccess && !accessCode) accessInput.focus();
+    else messageInput.focus();
   }
 }
+
+accessForm.addEventListener('submit', event => {
+  event.preventDefault();
+  accessCode = accessInput.value.trim();
+  accessInput.value = '';
+  if (!accessCode) return;
+  showNotice('');
+  if (failedRequest) messageInput.value = failedRequest.message;
+  setPending(false);
+  messageInput.focus();
+});
 
 form.addEventListener('submit', event => {
   event.preventDefault();
@@ -137,3 +162,4 @@ clearButton.addEventListener('click', () => {
   setPending(false);
   messageInput.focus();
 });
+setPending(false);

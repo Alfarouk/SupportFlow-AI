@@ -28,6 +28,10 @@
       </div>
     </div>
     <div class="composer">
+      <form id="access-form" hidden>
+        <label for="access-code">Demo access code</label>
+        <div class="access-controls"><input id="access-code" type="password" required autocomplete="off" spellcheck="false"><button type="submit">Unlock chat</button></div>
+      </form>
       <p id="notice" role="status" hidden></p>
       <form id="chat-form"><label class="sr-only" for="message">Your message</label><textarea id="message" maxlength="1000" rows="1" placeholder="Ask TechNova a question…" required></textarea><button id="send" type="submit">Send <span aria-hidden="true">↗</span></button></form>
       <p class="fine">Avoid sharing personal or payment information. Each question is handled on its own.</p>

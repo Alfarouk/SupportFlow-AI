@@ -3,6 +3,12 @@ const { test, expect } = require('@playwright/test');
 const endpoint = '**/webhook/supportflow-chat';
 const result = (status, answer, sources = [], ticket_id = null) => ({ status, answer, sources, ticket_id });
 
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Demo access code').fill('isolated-browser-test');
+  await page.getByRole('button', { name: 'Unlock chat' }).click();
+});
+
 test('desktop sends one request, renders citations safely and clears chat', async ({ page }) => {
   let requests = 0;
   await page.route(endpoint, async route => {
@@ -12,7 +18,6 @@ test('desktop sends one request, renders citations safely and clears chat', asyn
     requests += 1;
     await route.fulfill({json:result('answered','Eligible returns within 14 days. <img src=x>',[{id:'RET-001',title:'Return window'}])});
   });
-  await page.goto('/');
   await page.screenshot({path:'docs/screenshots/desktop.png'});
   await page.getByRole('button',{name:'What is your return policy?'}).click();
   await expect(page.getByText('Return window (RET-001)')).toBeVisible();
@@ -27,7 +32,6 @@ test('desktop sends one request, renders citations safely and clears chat', asyn
 test('mobile shows a saved ticket and fits the viewport', async ({ page }) => {
   await page.setViewportSize({width:390,height:844});
   await page.route(endpoint, route => route.fulfill({json:result('escalated','This needs a simulated support review.',[],'SF-DEMO-TEST')}));
-  await page.goto('/');
   await page.screenshot({path:'docs/screenshots/mobile.png'});
   await page.getByRole('textbox',{name:'Your message'}).fill('Cancel my order');
   await page.getByRole('button',{name:'Send'}).click();
@@ -48,7 +52,6 @@ test('retries network failures with the same request ID and shows fallback', asy
     expect(request_id).toBe(first);
     return route.fulfill({json:result('fallback','There is no approved answer.')});
   });
-  await page.goto('/');
   const box = page.getByRole('textbox',{name:'Your message'});
   for (let i = 0; i < 2; i++) {
     await box.fill('Do you sell washing machines?');

@@ -41,6 +41,12 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #0
 .message li{background:white;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:.82rem}
 .composer{padding:15px 32px 18px;border-top:1px solid var(--line);align-self:end}
 form{display:flex;gap:9px;align-items:end}
+form[hidden]{display:none}
+#access-form{display:grid;gap:5px;max-width:480px;font-size:.9rem}
+#access-form[hidden]{display:none}
+.access-controls{display:flex;gap:9px}
+.access-controls input{min-width:0;flex:1;border:1px solid #bed0d2;border-radius:10px;padding:9px;font:inherit}
+.access-controls button{border:0;border-radius:10px;background:var(--teal);color:white;padding:9px 12px;font-weight:650}
 textarea{resize:vertical;min-height:47px;max-height:140px;flex:1;min-width:0;border:1px solid #bed0d2;border-radius:11px;padding:10px 13px;color:var(--navy)}
 #send{background:var(--teal);border:0;color:white;font-weight:700;border-radius:11px;min-height:47px;padding:0 16px}
 #send span{margin-left:4px}
