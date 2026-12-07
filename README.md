@@ -13,6 +13,8 @@ npm test
 
 Open http://127.0.0.1:4173/ and enter the privately supplied demo access code. The frontend uses the production n8n webhook in `frontend/config.js`. The code is held in memory until the page reloads. Share the code only with the team and instructors, then unpublish the main workflow after the demonstration.
 
+The hosted demo is https://supportflow-ai-coral.vercel.app/. See [deployment verification](docs/DEPLOYMENT_VERIFICATION.md) for the live browser checks.
+
 `npm test` runs isolated UI tests with intercepted requests. Run `node scripts/live-demo-check.js` while the local server is running to check the real endpoint. The script reads the code from `SUPPORTFLOW_DEMO_CODE` or the ignored `.env.demo-access` file. Pass the production site URL as its first argument to check the hosted site.
 
 ## Stack and accounts

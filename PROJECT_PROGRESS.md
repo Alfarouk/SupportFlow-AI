@@ -22,7 +22,7 @@
 
 ## Open delivery items
 
-- Published the production chat webhook with Header Auth. Local Chromium verified a grounded answer and citation, fallback and a saved ticket over real HTTPS. The Vercel project is linked to the private repository and the production domain is allowlisted.
+- Published the production chat webhook with Header Auth. Chromium verified a grounded answer and citation, fallback and a saved ticket over real HTTPS from both the local preview and `https://supportflow-ai-coral.vercel.app/`. Vercel deploys from `main` in the private repository.
 - Desktop and mobile screenshots are in `docs/screenshots/`. Workflow JSON files are sanitized snapshots from live MCP metadata and require credential remapping. Exact managed n8n version was unavailable.
 - Retention for new chat executions is disabled. Synthetic diagnostic histories remain subject to instance retention. Concurrent first-time duplicate submissions are not guaranteed to deduplicate. Provider or platform throttling can occur; billing status and billable execution usage were not inferred from execution IDs.
 
